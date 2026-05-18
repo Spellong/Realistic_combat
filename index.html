@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>32x32 Chibi Assassin</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #1a1a1a;
+      color: white;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    
+    .toolbar {
+      background: #2a2a2a;
+      padding: 15px 30px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .toolbar h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #b882e3;
+    }
+
+    button {
+      background: #5e2d8a;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #8b4bc2;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 640px; /* 32 pixels * 20px cell size */
+      height: 640px;
+      background-image: 
+        linear-gradient(45deg, #222 25%, transparent 25%), 
+        linear-gradient(-45deg, #222 25%, transparent 25%), 
+        linear-gradient(45deg, transparent 75%, #222 75%), 
+        linear-gradient(-45deg, transparent 75%, #222 75%);
+      background-size: 40px 40px; /* Checkerboard behind */
+      background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      border: 4px solid #3d1b5c;
+      border-radius: 8px;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated; /* Crisp pixel scaling */
+    }
+
+    #gridCanvas {
+      pointer-events: none;
+      opacity: 0.25;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <h1>✨ 32x32 Chibi Assassin</h1>
+    <button id="toggleGridBtn">Toggle Grid</button>
+  </div>
+
+  <div class="canvas-container">
+    <canvas id="artCanvas" width="32" height="32"></canvas>
+    <canvas id="gridCanvas" width="640" height="640"></canvas>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>
