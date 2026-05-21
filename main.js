@@ -1,103 +1,147 @@
-// 32x32 Chibi Assassin Pixel Art Data
-const sprite32 = [
-  "................................", // 0
-  "............11111111............", // 1
-  "..........116666554411..........", // 2
-  ".........16655555544441.........", // 3
-  "........1655555555444441........", // 4
-  ".......165555555554444441.......", // 5
-  "......16555555555544444441......", // 6
-  "......16555555555544444441......", // 7
-  ".....1655555555555444444441.....", // 8
-  ".....1655555555555444444441.....", // 9
-  ".....1555555555555444444441.....", // 10
-  ".....1555555555555444444441.....", // 11
-  "....155555111111111111444441....", // 12
-  "...15555177771554417777144441...", // 13 (Prominent Beak base)
-  "...15541777777154177777713441...", // 14 (Beak mid)
-  "...15541778877711777887713441...", // 15 (Beak tip between eyes)
-  "...15541778877777777887713441...", // 16 (Eyes)
-  "....154411777777777777113441....", // 17
-  "....154441111111111111133341....", // 18 (Collar)
-  "...15554441111EEEE11113333341...", // 19 (Cloak massively draping over shoulders)
-  "..1655554411EEEEEEEE1133333341..", // 20 (Shoulders spread to maximum width)
-  "..1655544411BBBBBBBB1133333341..", // 21 (Belt)
-  "...155544111BBAAAABB111333341...", // 22 (Buckle)
-  "...15544411EEEEEEEEEE11333341...", // 23 (Cloak flows straight down from huge shoulders)
-  "...1544411EEEEEEEEEEEE1133341...", // 24 (Stout Zelda-size pants)
-  "....144411FFFFFFFFFFFF113341....", // 25 (Boots)
-  "....14411FFFFFFFFFFFFFF11341....", // 26
-  ".....1111FFFFFFFFFFFFFF1111.....", // 27
-  ".....141.11111111111111.131.....", // 28 (Cloak tips pool slightly on sides of boots)
-  "................................", // 29
-  "................................", // 30
-  "................................"  // 31
-];
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d', { alpha: false });
 
-// Color Palette with advanced neutral shading
-const palette = {
-  '.': null,
-  '1': '#09090b', // Deep outline
-  '2': '#27272a', // Very Dark Gray (unused)
-  '3': '#3f3f46', // Dark Gray (unused)
-  '4': '#52525b', // Mid Gray (Shaded side of cloak)
-  '5': '#a1a1aa', // Light Gray (Main cloak color)
-  '6': '#e4e4e7', // Highlight Gray (Top-left light)
-  '7': '#000000', // Face Void (Pitch black for maximum contrast)
-  '8': '#ffffff', // Glowing White Eyes
-  'A': '#facc15', // Gold Buckle
-  'B': '#451a03', // Leather Belt
-  'E': '#27272a', // Dark outfit underneath
-  'F': '#18181b'  // Dark Boots
-};
+function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.scale(dpr, dpr);
+    render();
+}
+window.addEventListener('resize', resizeCanvas);
 
-// Draw to Art Canvas (32x32)
-const artCanvas = document.getElementById('artCanvas');
-const ctx = artCanvas.getContext('2d');
+function drawGrid(width, height) {
+    const gridSize = 50;
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 1.5;
 
-for (let y = 0; y < 32; y++) {
-  for (let x = 0; x < 32; x++) {
-    const char = sprite32[y][x];
-    if (char && palette[char]) {
-      ctx.fillStyle = palette[char];
-      ctx.fillRect(x, y, 1, 1);
+    ctx.beginPath();
+    for (let x = 0; x < width; x += gridSize) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
     }
-  }
+    for (let y = 0; y < height; y += gridSize) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+    }
+    ctx.stroke();
 }
 
-// Draw Grid Overlay
-const gridCanvas = document.getElementById('gridCanvas');
-const gridCtx = gridCanvas.getContext('2d');
-const gridSize = 32;
-const cellSize = 640 / gridSize; // 20px per cell visually
-let showGrid = true;
+function drawAssassin(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(3.5, 3.5); // Scale character up nicely
 
-function drawGrid() {
-  gridCtx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
-  if (!showGrid) return;
-  
-  gridCtx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-  gridCtx.lineWidth = 0.5;
-  
-  for (let i = 0; i <= gridSize; i++) {
-    // Vertical lines
-    gridCtx.beginPath();
-    gridCtx.moveTo(i * cellSize, 0);
-    gridCtx.lineTo(i * cellSize, 640);
-    gridCtx.stroke();
+    // Global style
+    ctx.lineWidth = 1.2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#000000'; // Dark outlines
+
+    // --- 1. Drop Shadow ---
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+    ctx.beginPath();
+    ctx.ellipse(0, 18, 10, 3.5, 0, 0, Math.PI * 2); 
+    ctx.fill();
+
+    // --- 2. Legs & Boots ---
+    ctx.fillStyle = '#171717'; // Pants
+    ctx.beginPath();
+    // Left Leg
+    ctx.moveTo(-4, 0); ctx.lineTo(-5, 14); ctx.lineTo(-1.5, 14); ctx.lineTo(0, 0);
+    ctx.fill(); ctx.stroke();
+    // Right Leg
+    ctx.beginPath();
+    ctx.moveTo(4, 0); ctx.lineTo(5, 14); ctx.lineTo(1.5, 14); ctx.lineTo(0, 0);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#0f0f0f'; // Boots
+    ctx.fillRect(-7, 14, 6, 4); ctx.strokeRect(-7, 14, 6, 4);
+    ctx.fillRect(1, 14, 6, 4); ctx.strokeRect(1, 14, 6, 4);
+
+    // --- 3. Torso & Cloak (Longer, draped down near the boots) ---
+    const cloakGrad = ctx.createLinearGradient(0, -12, 0, 12);
+    cloakGrad.addColorStop(0, '#404040');
+    cloakGrad.addColorStop(1, '#171717');
     
-    // Horizontal lines
-    gridCtx.beginPath();
-    gridCtx.moveTo(0, i * cellSize);
-    gridCtx.lineTo(640, i * cellSize);
-    gridCtx.stroke();
-  }
+    ctx.fillStyle = cloakGrad;
+    ctx.beginPath();
+    ctx.moveTo(-8, -12); // Shoulders
+    ctx.lineTo(8, -12);
+    ctx.lineTo(10, 12); // Cloak body drops down much lower
+    ctx.lineTo(-10, 12);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Neutral Sash
+    ctx.fillStyle = '#525252';
+    ctx.beginPath();
+    ctx.moveTo(-8.5, -4);
+    ctx.quadraticCurveTo(0, -1, 8.5, -6);
+    ctx.lineTo(9, -2);
+    ctx.quadraticCurveTo(0, 3, -9, -1);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // --- 4. Arms & Hands (Both resting, hidden slightly by the long cloak) ---
+    ctx.fillStyle = '#262626';
+    
+    // Left Arm (Resting close)
+    ctx.beginPath();
+    ctx.moveTo(-8, -12);
+    ctx.quadraticCurveTo(-13, -2, -9, 8);
+    ctx.lineTo(-5, 6);
+    ctx.lineTo(-7, -12);
+    ctx.fill(); ctx.stroke();
+
+    // Right Arm (Resting close)
+    ctx.beginPath();
+    ctx.moveTo(8, -12);
+    ctx.quadraticCurveTo(13, -2, 9, 8);
+    ctx.lineTo(5, 6);
+    ctx.lineTo(7, -12);
+    ctx.fill(); ctx.stroke();
+
+    // --- 5. Head & Hood ---
+    ctx.fillStyle = '#404040';
+    ctx.beginPath();
+    ctx.arc(0, -16, 12, 0, Math.PI * 2); 
+    ctx.fill(); ctx.stroke();
+
+    // Beak dropping down (Sharp V shape)
+    ctx.beginPath();
+    ctx.moveTo(-10, -16);
+    ctx.quadraticCurveTo(0, -28, 10, -16);
+    ctx.quadraticCurveTo(14, 0, 0, 6); // Sharp point of the hood drops down
+    ctx.quadraticCurveTo(-14, 0, -10, -16);
+    ctx.fill(); ctx.stroke();
+
+    // Shadow Void inside hood (Completely hides the face)
+    ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    ctx.moveTo(-8, -13);
+    ctx.quadraticCurveTo(0, -22, 8, -13);
+    ctx.quadraticCurveTo(8, -2, 0, 4); // Sharp shadow point fills the beak
+    ctx.quadraticCurveTo(-8, -2, -8, -13);
+    ctx.fill();
+
+    ctx.restore();
 }
 
-drawGrid();
+function render() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    
+    ctx.fillStyle = '#0a0a0a'; 
+    ctx.fillRect(0, 0, width, height);
+    
+    drawGrid(width, height);
+    
+    const centerX = width / 2;
+    const centerY = height / 2;
+    
+    drawAssassin(centerX, centerY);
+}
 
-// Event Listener for Grid Toggle
-document.getElementById('toggleGridBtn').addEventListener('click', () => {
-  showGrid = !showGrid;
-  drawGrid();
-});
+// Initial setup and render
+resizeCanvas();
